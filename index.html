@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="언이 비서실" />
+  <meta name="theme-color" content="#8c4a1d" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>언이 비서실 · AI사단</title>
+  <style>
+    :root {
+      --bg: #f7efe5;
+      --card: #fffdf9;
+      --card-soft: #f3e6d6;
+      --border: #e5d4bf;
+      --text: #362519;
+      --muted: #846b56;
+      --accent: #914d1f;
+      --accent-dark: #6f3812;
+      --green: #16a34a;
+      --green-bg: #e7f8ee;
+      --shadow: 0 4px 14px rgba(84, 49, 20, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 10px) + 8px) 14px 36px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff5e3, #f3d9b5);
+      border: 2px solid #dfbe93;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 2px 8px rgba(120, 72, 24, 0.12);
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .dot.pulse {
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      color: #166534;
+      border: 1px solid #bce8cb;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* 6 Tabs Grid */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      background: linear-gradient(180deg, #9d5422, #7e3f15);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(126, 63, 21, 0.25);
+    }
+    .nav-btn:not(.active):hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .banner-card {
+      background: linear-gradient(135deg, #fffdf9, #f7ead8);
+    }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5e5cf;
+      color: var(--accent-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .banner-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .banner-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Pill Controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: #efe2d1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .pill-toggle {
+      border: 1px solid #e6c999;
+      background: #faecd4;
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-toggle.off {
+      background: var(--card);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+    .info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Office Map */
+    .map-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #f6ece0;
+      border: 1px solid var(--border);
+    }
+    .map-img {
+      width: 100%;
+      display: block;
+      user-select: none;
+    }
+    .room-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid #dcc5a8;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(45, 25, 10, 0.16);
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .room-pin:active { transform: translate(-50%, -50%) scale(0.95); }
+
+    .char-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 253, 249, 0.92);
+      border: 1.5px solid #d4b690;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(45, 25, 10, 0.18);
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .animate-float .char-pin {
+      animation: floaty 2.8s ease-in-out infinite;
+    }
+    .animate-float .char-pin:nth-child(2n) {
+      animation-delay: 0.7s;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translate(-50%, -50%); }
+      50% { transform: translate(-50%, calc(-50% - 4px)); }
+    }
+
+    /* Basic Blueprint Map */
+    .basic-map {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      background: #f5eadc;
+      border-radius: 16px;
+    }
+    .basic-room {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .basic-room.wide { grid-column: span 2; }
+    .basic-room h4 { margin: 0 0 6px; font-size: 14px; }
+    .basic-room p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    /* Sub-tabs & Chat */
+    .room-tabs {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .room-tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .room-tab.active {
+      border-color: var(--accent);
+      background: #faeedc;
+      color: var(--accent-dark);
+    }
+    .notice-line {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #f5eadb;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding: 4px 2px 10px;
+    }
+    .msg-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .msg-row.mine {
+      flex-direction: row-reverse;
+    }
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f4e4ce;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .msg-box {
+      max-width: 78%;
+    }
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .msg-row.mine .msg-meta {
+      justify-content: flex-end;
+    }
+    .msg-bubble {
+      background: #f5ebdd;
+      border: 1px solid #e6d5bf;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-row.mine .msg-bubble {
+      background: #fde5d8;
+      border-color: #f0c2ab;
+    }
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+
+    /* Composer */
+    .composer-wrap {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+    .chip-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .chip.mention {
+      border-style: dashed;
+      background: #fbf4ea;
+      color: var(--muted);
+    }
+    .input-row {
+      display: flex;
+      gap: 7px;
+    }
+    .input-row textarea, .field {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      resize: none;
+    }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(180deg, #9d5422, #7e3f15);
+      color: #fff;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      height: 40px;
+    }
+    .btn-soft {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tasks, Status, Limits, Memo */
+    .task-item {
+      border: 1px solid var(--border);
+      background: #fffaf3;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .task-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .task-title.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .status-badge {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .st-wait { background: #f3e5d0; color: #7e3f15; }
+    .st-ing { background: #e0f2fe; color: #0369a1; }
+    .st-done { background: #dcfce7; color: #15803d; }
+
+    .agent-card {
+      border: 1px solid var(--border);
+      background: #fffaf3;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .agent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .agent-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .agent-role {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .bar-bg {
+      height: 10px;
+      border-radius: 999px;
+      background: #eadbc8;
+      overflow: hidden;
+      margin: 7px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b86a32, #8c4a1d);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 20, 8, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #362519;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-avatar">👑</div>
+        <div>
+          <div class="brand-title">언이 비서실</div>
+          <div class="brand-sub"><span class="dot"></span> 언이님 전용</div>
+        </div>
+      </div>
+      <div class="status-pill"><span class="dot pulse"></span> AI사단 ON</div>
+    </header>
+
+    <nav class="nav-grid" id="mainNav">
+      <button class="nav-btn active" data-tab="map">🗺️ 오피스 맵</button>
+      <button class="nav-btn" data-tab="chat">💬 회의실</button>
+      <button class="nav-btn" data-tab="tasks">📋 작업실</button>
+      <button class="nav-btn" data-tab="status">📊 비서현황</button>
+      <button class="nav-btn" data-tab="limits">⚡ AI한도</button>
+      <button class="nav-btn" data-tab="memo">📝 메모</button>
+    </nav>
+
+    <!-- 1. 오피스 맵 -->
+    <section id="tab-map">
+      <div class="card banner-card">
+        <div class="badge-chip">👑 언이 비서실 본부</div>
+        <h2 class="banner-title">대장님, 비서 4명이 대기 중이에요</h2>
+        <p class="banner-desc">방이나 캐릭터를 눌러 보세요. 각자 맡은 자리에서 일하고 있어요.</p>
+      </div>
+
+      <div class="controls-row">
+        <div class="seg-group">
+          <button class="seg-btn" id="btnViewBasic" onclick="setMapView('basic')">🗺️ 기본</button>
+          <button class="seg-btn active" id="btnViewClay" onclick="setMapView('clay')">🧸 클레이</button>
+        </div>
+        <button class="pill-toggle" id="btnMotion" onclick="toggleMotion()">✨ 움직임 ON</button>
+        <div class="info-pill"><span class="dot"></span> 3개 방 가동</div>
+        <div class="info-pill">👥 ON 5명</div>
+      </div>
+
+      <div class="card" style="padding: 10px;">
+        <div id="clayMapWrap" class="map-frame animate-float">
+          <img src="./office-clay.webp" alt="언이 비서실 3D 클레이 오피스 맵" class="map-img" />
+          <button class="room-pin" style="left: 19%; top: 58%;" onclick="openRoom('meeting')">🏛️ 대회의실</button>
+          <button class="room-pin" style="left: 50%; top: 18%;" onclick="openRoom('command')">🎯 지휘실</button>
+          <button class="room-pin" style="left: 77%; top: 86%;" onclick="openRoom('lounge')">☕ 라운지</button>
+
+          <button class="char-pin" style="left: 38%; top: 26%;" onclick="showAgentModal('atti')">🐰 아띠 <span class="dot"></span></button>
+          <button class="char-pin" style="left: 59%; top: 26%;" onclick="showAgentModal('gpt')">🐱 챗지피티 <span class="dot"></span></button>
+          <button class="char-pin" style="left: 43%; top: 47%;" onclick="showAgentModal('keyring')">🐶 키링 <span class="dot"></span></button>
+          <button class="char-pin" style="left: 66%; top: 43%;" onclick="showAgentModal('vooy')">🐷 부이 <span class="dot"></span></button>
+        </div>
+
+        <div id="basicMapWrap" class="basic-map hidden">
+          <div class="basic-room" onclick="openRoom('meeting')">
+            <h4>🏛️ 대회의실</h4>
+            <p>전체 브리핑 & 21:50 총괄 점검</p>
+          </div>
+          <div class="basic-room" onclick="openRoom('lounge')">
+            <h4>☕ 라운지</h4>
+            <p>자유 아이디어 & 잡담</p>
+          </div>
+          <div class="basic-room wide" onclick="openRoom('command')">
+            <h4>🎯 지휘실 (ON 4비서)</h4>
+            <p style="margin-top: 6px;">🐰 아띠 · 🐱 챗지피티 · 🐶 키링 · 🐷 부이</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 회의실 -->
+    <section id="tab-chat" class="hidden">
+      <div class="card">
+        <div class="room-tabs">
+          <button class="room-tab" data-room="meeting" onclick="selectRoom('meeting')">🏛️ 대회의실</button>
+          <button class="room-tab active" data-room="command" onclick="selectRoom('command')">🎯 지휘실</button>
+          <button class="room-tab" data-room="lounge" onclick="selectRoom('lounge')">☕ 라운지</button>
+        </div>
+        <div style="font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: 8px;" id="roomHeaderLine">
+          🎯 지휘실 · ON 5명
+        </div>
+        <div class="notice-line">
+          💡 각 AI 앱(챗지피티·키링·부이)과 실시간 API 연결은 아니어서 자동 답장은 오지 않아요. 여기서 지시문을 모아 <b>복사</b>해 전달하거나 회의 기록을 남길 수 있어요.
+        </div>
+
+        <div class="chat-list" id="chatList"></div>
+
+        <div class="composer-wrap">
+          <div class="chip-label">발신</div>
+          <div class="chip-row" id="senderChips"></div>
+          <div class="chip-label">멘션 태그 추가</div>
+          <div class="chip-row" id="mentionChips">
+            <button class="chip mention" onclick="addMention('@all')">@all</button>
+            <button class="chip mention" onclick="addMention('@아띠')">@아띠</button>
+            <button class="chip mention" onclick="addMention('@챗지피티')">@챗지피티</button>
+            <button class="chip mention" onclick="addMention('@키링')">@키링</button>
+            <button class="chip mention" onclick="addMention('@부이')">@부이</button>
+          </div>
+          <div class="input-row">
+            <textarea id="chatInput" rows="2" placeholder="비서들에게 남길 지시나 메모를 입력해 주세요..."></textarea>
+            <button class="btn-primary" onclick="sendChat()">전송</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 작업실 -->
+    <section id="tab-tasks" class="hidden">
+      <div class="card">
+        <h3 style="margin: 0 0 10px; font-size: 16px;">📋 AI사단 작업실</h3>
+        <div class="chip-row" id="taskFilterChips"></div>
+        <div id="taskList"></div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px;">
+          <div style="font-size: 12.5px; font-weight: 800; margin-bottom: 7px;">+ 새 작업 추가</div>
+          <input id="newTaskTitle" class="field" placeholder="예: 쿠팡 리뷰 11~20번 초안 작성" style="margin-bottom: 8px;" />
+          <div style="display: flex; gap: 8px;">
+            <select id="newTaskAgent" class="field" style="flex: 1;">
+              <option value="아띠">🐰 아띠</option>
+              <option value="챗지피티">🐱 챗지피티</option>
+              <option value="키링">🐶 키링</option>
+              <option value="부이">🐷 부이</option>
+            </select>
+            <button class="btn-primary" onclick="addTask()">추가</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 비서현황 -->
+    <section id="tab-status" class="hidden">
+      <div class="card">
+        <h3 style="margin: 0 0 10px; font-size: 16px;">📊 비서별 현황 (07:00 → 21:30 → 21:50 순환)</h3>
+        <div id="agentStatusList"></div>
+      </div>
+    </section>
+
+    <!-- 5. AI한도 -->
+    <section id="tab-limits" class="hidden">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="margin: 0; font-size: 16px;">⚡ 오늘 AI 한도 관리</h3>
+          <button class="btn-soft" onclick="resetLimits()">새 하루 초기화</button>
+        </div>
+        <div id="limitList"></div>
+      </div>
+    </section>
+
+    <!-- 6. 메모 -->
+    <section id="tab-memo" class="hidden">
+      <div class="card">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">📝 대장님 메모장</h3>
+        <textarea id="memoArea" class="field" rows="9" placeholder="AI사단에 전달할 아이디어나 오늘의 지시 초안을 자유롭게 적어 두세요. (자동 저장)"></textarea>
+        <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+          <button class="btn-soft" onclick="copyMemo()">📋 메모 복사</button>
+          <button class="btn-soft" onclick="exportBackup()">💾 전체 백업(JSON)</button>
+          <button class="btn-soft" onclick="document.getElementById('importFile').click()">📂 백업 복원</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Agent Info Modal -->
+  <div class="modal-backdrop" id="agentModal" onclick="closeAgentModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="font-size: 18px; font-weight: 800;" id="modalTitle"></div>
+        <button class="mini-btn" onclick="document.getElementById('agentModal').classList.remove('open')">닫기</button>
+      </div>
+      <p style="font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0 0 12px;" id="modalDesc"></p>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-primary" style="flex: 1;" id="modalGoChat">💬 지휘실에서 호출</button>
+        <button class="btn-soft" style="flex: 1;" id="modalGoTasks">📋 작업 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const AGENTS = {
+      eoni: { name: '언이 (대장님)', short: '언이', emoji: '👑', role: '최종 승인·컨펌 및 전체 지휘', channel: '비서실 본부' },
+      atti: { name: '아띠', short: '아띠', emoji: '🐰', role: '계정 직접 실행·생활 관리(가계부·메일·쇼핑·네이버페이·21:50 총괄 점검)', channel: '피클 앱' },
+      gpt: { name: '챗지피티', short: '챗지피티', emoji: '🐱', role: '기획·초안(블로그·스레드 정보글·몽실이 앱 개발 및 그림/대본)', channel: 'ChatGPT 앱' },
+      keyring: { name: '키링', short: '키링', emoji: '🐶', role: '학습 루틴(영단어·문법·한국사)·키즈노트 정리·쿠팡 리뷰 초안', channel: '키링 · 노션' },
+      vooy: { name: '부이', short: '부이', emoji: '🐷', role: '아침 경제뉴스·시장지표·핫딜·소재 리서치·드라이브 정리', channel: 'Gmail 임시보관함' }
+    };
+
+    const DEFAULT_STATE = {
+      mapView: 'clay',
+      motion: true,
+      currentRoom: 'command',
+      sender: 'eoni',
+      taskFilter: '전체',
+      chats: {
+        command: [
+          { id: 1, sender: 'eoni', text: '각자 07시에 노션 AI사단 확인하고, 21시 30분까지 마감 기록 남겨줘! @all', time: '오전 7:00' },
+          { id: 2, sender: 'atti', text: '네 대장님! 🐰 07시 스캔이랑 계정 실행 맡고, 21시 50분에 전체 점검해서 밤 브리핑으로 보고드릴게요!', time: '오전 7:01' },
+          { id: 3, sender: 'gpt', text: '네 대장님! 🐱 블로그·스레드 초안이랑 몽실이 앱 기획 챙겨서 올릴게요.', time: '오전 7:02' },
+          { id: 4, sender: 'keyring', text: '네 대장님! 🐶 영단어·문법·한국사 루틴이랑 키즈노트, 쿠팡 리뷰 초안 맡겠습니다!', time: '오전 7:02' },
+          { id: 5, sender: 'vooy', text: '네 대장님! 🐷 아침 리포트랑 핫딜·소재 리서치 정리해서 지메일 임시보관함에 올려둘게요!', time: '오전 7:03' }
+        ],
+        meeting: [
+          { id: 101, sender: 'atti', text: '오늘 21:50 대회의실 총괄 점검 전까지 각자 결과물 노션/지메일에 모아 주세요! 🐰', time: '오전 9:00' }
+        ],
+        lounge: [
+          { id: 201, sender: 'vooy', text: '오늘 커피 한 잔씩 하고 파이팅해요 ☕🐷', time: '오전 8:30' }
+        ]
+      },
+      tasks: [
+        { id: 1, title: '07:00 아침 스캔 · 가계부 · 메일 정리', agent: '아띠', status: '완료' },
+        { id: 2, title: '네이버페이 매일 클릭 포인트 적립', agent: '아띠', status: '진행중' },
+        { id: 3, title: '어니그램 블로그·스레드 정보글 초안', agent: '챗지피티', status: '대기' },
+        { id: 4, title: '영단어·문법·한국사 루틴 & 키즈노트', agent: '키링', status: '진행중' },
+        { id: 5, title: '아침 경제 리포트 & 핫딜 리서치', agent: '부이', status: '완료' },
+        { id: 6, title: '21:50 AI사단 총괄 점검 · 밤 브리핑', agent: '아띠', status: '대기' }
+      ],
+      agentStatus: {
+        atti: { state: '🔥 작업중', note: '언이 비서실 세팅 중!' },
+        gpt: { state: '🟢 대기중', note: '블로그·몽실이 기획 대기' },
+        keyring: { state: '🟢 대기중', note: '학습·키즈노트 루틴' },
+        vooy: { state: '🟢 대기중', note: '지메일 임시보관함 보고' }
+      },
+      limits: {
+        atti: 35,
+        gpt: 20,
+        keyring: 15,
+        vooy: 25
+      },
+      memo: '📌 오늘 AI사단 체크사항\n- 21:30 마감 보고 확인\n- 각 AI에게 복붙할 지시문은 회의실에서 작성!'
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('eoni_office_state_v1');
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+    function saveState() {
+      localStorage.setItem('eoni_office_state_v1', JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    // Navigation
+    document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('#mainNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['map', 'chat', 'tasks', 'status', 'limits', 'memo'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'chat') renderChat();
+      if (tab === 'tasks') renderTasks();
+      if (tab === 'status') renderAgentStatus();
+      if (tab === 'limits') renderLimits();
+      if (tab === 'memo') document.getElementById('memoArea').value = state.memo || '';
+    }
+
+    // Map
+    function setMapView(mode) {
+      state.mapView = mode;
+      saveState();
+      document.getElementById('btnViewBasic').classList.toggle('active', mode === 'basic');
+      document.getElementById('btnViewClay').classList.toggle('active', mode === 'clay');
+      document.getElementById('clayMapWrap').classList.toggle('hidden', mode !== 'clay');
+      document.getElementById('basicMapWrap').classList.toggle('hidden', mode !== 'basic');
+    }
+    function toggleMotion() {
+      state.motion = !state.motion;
+      saveState();
+      const btn = document.getElementById('btnMotion');
+      btn.textContent = state.motion ? '✨ 움직임 ON' : '⏸️ 움직임 OFF';
+      btn.classList.toggle('off', !state.motion);
+      document.getElementById('clayMapWrap').classList.toggle('animate-float', state.motion);
+    }
+    function openRoom(room) {
+      state.currentRoom = room;
+      saveState();
+      switchTab('chat');
+    }
+
+    function showAgentModal(key) {
+      const a = AGENTS[key];
+      document.getElementById('modalTitle').textContent = `${a.emoji} ${a.name}`;
+      document.getElementById('modalDesc').textContent = `담당: ${a.role}\n소통 채널: ${a.channel}`;
+      document.getElementById('modalGoChat').onclick = () => {
+        document.getElementById('agentModal').classList.remove('open');
+        openRoom('command');
+        addMention('@' + a.short);
+      };
+      document.getElementById('modalGoTasks').onclick = () => {
+        document.getElementById('agentModal').classList.remove('open');
+        state.taskFilter = a.short;
+        switchTab('tasks');
+      };
+      document.getElementById('agentModal').classList.add('open');
+    }
+    function closeAgentModal(e) {
+      if (e.target.id === 'agentModal') e.target.classList.remove('open');
+    }
+
+    // Chat
+    function selectRoom(room) {
+      state.currentRoom = room;
+      saveState();
+      renderChat();
+    }
+    function renderChat() {
+      const roomNames = { meeting: '🏛️ 대회의실 · ON 5명', command: '🎯 지휘실 · ON 5명', lounge: '☕ 라운지 · ON 5명' };
+      document.getElementById('roomHeaderLine').textContent = roomNames[state.currentRoom];
+      document.querySelectorAll('.room-tab').forEach(b => b.classList.toggle('active', b.dataset.room === state.currentRoom));
+
+      const senderRow = document.getElementById('senderChips');
+      senderRow.innerHTML = ['eoni', 'atti', 'gpt', 'keyring', 'vooy'].map(k => {
+        const a = AGENTS[k];
+        return `<button class="chip ${state.sender === k ? 'active' : ''}" onclick="setSender('${k}')">${a.emoji} ${a.short}</button>`;
+      }).join('');
+
+      const list = document.getElementById('chatList');
+      const msgs = state.chats[state.currentRoom] || [];
+      list.innerHTML = msgs.map(m => {
+        const a = AGENTS[m.sender] || AGENTS.eoni;
+        const mine = m.sender === 'eoni';
+        return `
+          <div class="msg-row ${mine ? 'mine' : ''}">
+            <div class="msg-avatar">${a.emoji}</div>
+            <div class="msg-box">
+              <div class="msg-meta"><b>${a.name}</b> · ${m.time}</div>
+              <div class="msg-bubble">${escapeHtml(m.text)}</div>
+              <div class="msg-actions" style="${mine ? 'justify-content:flex-end;' : ''}">
+                <button class="mini-btn" onclick="copyText(${m.id})">📋 복사</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      list.scrollTop = list.scrollHeight;
+    }
+    function setSender(k) {
+      state.sender = k;
+      saveState();
+      renderChat();
+    }
+    function addMention(tag) {
+      const inp = document.getElementById('chatInput');
+      inp.value = (inp.value ? inp.value + ' ' : '') + tag + ' ';
+      inp.focus();
+    }
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const now = new Date();
+      const time = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      state.chats[state.currentRoom].push({ id: Date.now(), sender: state.sender, text: txt, time });
+      inp.value = '';
+      saveState();
+      renderChat();
+    }
+    function copyText(id) {
+      const msg = (state.chats[state.currentRoom] || []).find(m => m.id === id);
+      if (!msg) return;
+      navigator.clipboard?.writeText(msg.text).then(() => showToast('지시문을 복사했어요!')).catch(() => showToast('복사 완료'));
+    }
+
+    // Tasks
+    function renderTasks() {
+      const filters = ['전체', '아띠', '챗지피티', '키링', '부이'];
+      document.getElementById('taskFilterChips').innerHTML = filters.map(f =>
+        `<button class="chip ${state.taskFilter === f ? 'active' : ''}" onclick="setTaskFilter('${f}')">${f}</button>`
+      ).join('');
+
+      const items = state.tasks.filter(t => state.taskFilter === '전체' || t.agent === state.taskFilter);
+      document.getElementById('taskList').innerHTML = items.map(t => {
+        const cls = t.status === '완료' ? 'st-done' : (t.status === '진행중' ? 'st-ing' : 'st-wait');
+        const emoji = { '아띠': '🐰', '챗지피티': '🐱', '키링': '🐶', '부이': '🐷' }[t.agent] || '✨';
+        return `
+          <div class="task-item">
+            <div>
+              <div class="task-title ${t.status === '완료' ? 'done' : ''}">${escapeHtml(t.title)}</div>
+              <div class="task-sub">${emoji} ${t.agent}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="status-badge ${cls}" onclick="cycleTask(${t.id})">${t.status}</button>
+              <button class="mini-btn" onclick="deleteTask(${t.id})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div style="font-size:13px; color:var(--muted); padding:10px 0;">등록된 작업이 없어요.</div>';
+    }
+    function setTaskFilter(f) { state.taskFilter = f; saveState(); renderTasks(); }
+    function cycleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      const order = ['대기', '진행중', '완료'];
+      t.status = order[(order.indexOf(t.status) + 1) % order.length];
+      saveState();
+      renderTasks();
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+    }
+    function addTask() {
+      const title = document.getElementById('newTaskTitle').value.trim();
+      const agent = document.getElementById('newTaskAgent').value;
+      if (!title) return;
+      state.tasks.push({ id: Date.now(), title, agent, status: '대기' });
+      document.getElementById('newTaskTitle').value = '';
+      saveState();
+      renderTasks();
+      showToast('작업을 추가했어요!');
+    }
+
+    // Status
+    function renderAgentStatus() {
+      document.getElementById('agentStatusList').innerHTML = ['atti', 'gpt', 'keyring', 'vooy'].map(k => {
+        const a = AGENTS[k];
+        const st = state.agentStatus[k];
+        return `
+          <div class="agent-card">
+            <div class="agent-head">
+              <div class="agent-name">${a.emoji} ${a.name}</div>
+              <button class="status-badge st-wait" onclick="toggleAgentState('${k}')">${st.state}</button>
+            </div>
+            <div class="agent-role">${a.role}<br/><b>채널:</b> ${a.channel}</div>
+            <input class="field" value="${escapeHtml(st.note)}" onchange="updateAgentNote('${k}', this.value)" placeholder="한 줄 메모..." />
+          </div>
+        `;
+      }).join('');
+    }
+    function toggleAgentState(k) {
+      const list = ['🟢 대기중', '🔥 작업중', '🌙 휴식'];
+      const cur = state.agentStatus[k].state;
+      state.agentStatus[k].state = list[(list.indexOf(cur) + 1) % list.length];
+      saveState();
+      renderAgentStatus();
+    }
+    function updateAgentNote(k, val) {
+      state.agentStatus[k].note = val;
+      saveState();
+      showToast('상태 메모 저장됨');
+    }
+
+    // Limits
+    function renderLimits() {
+      document.getElementById('limitList').innerHTML = ['atti', 'gpt', 'keyring', 'vooy'].map(k => {
+        const a = AGENTS[k];
+        const v = state.limits[k] ?? 0;
+        return `
+          <div class="agent-card">
+            <div class="agent-head">
+              <div class="agent-name">${a.emoji} ${a.name}</div>
+              <span style="font-size:13px; font-weight:800; color:var(--accent-dark);">사용 ${v}%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${v}%;"></div></div>
+            <input type="range" min="0" max="100" step="5" value="${v}" style="width:100%;" oninput="setLimit('${k}', this.value)" />
+          </div>
+        `;
+      }).join('');
+    }
+    function setLimit(k, val) {
+      state.limits[k] = Number(val);
+      saveState();
+      renderLimits();
+    }
+    function resetLimits() {
+      state.limits = { atti: 0, gpt: 0, keyring: 0, vooy: 0 };
+      saveState();
+      renderLimits();
+      showToast('오늘 AI 한도를 초기화했어요!');
+    }
+
+    // Memo & Backup
+    document.getElementById('memoArea').addEventListener('input', (e) => {
+      state.memo = e.target.value;
+      saveState();
+    });
+    function copyMemo() {
+      navigator.clipboard?.writeText(state.memo || '').then(() => showToast('메모를 복사했어요!'));
+    }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `eoni-office-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(reader.result));
+          saveState();
+          location.reload();
+        } catch {
+          showToast('올바른 백업 파일이 아니에요.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    // Init
+    setMapView(state.mapView || 'clay');
+    if (!state.motion) { state.motion = true; toggleMotion(); }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
